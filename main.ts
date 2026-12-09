@@ -42,6 +42,12 @@ const BUY_PCT = 25;
 const EXIT_MARGIN_PCT = 0.1; // hysteresis on the cross-down, percent of close
 const SLOPE_GATE_PCT = 0.05; // slow EMA must rise this much over 12 candles
 const SLOPE_LOOKBACK = 12;
+const WARMUP = 90; // candles before the first buy: the slow EMA is seeded from
+// the first close, so 90 candles (22.5 h) track trend well enough. Waiting
+// the full 120 left the first 30 h untraded and, in a 144-step half-window,
+// never traded at all; 90 keeps the same full-window score (1.025331) while
+// trading the second half (1.018688 vs 1.000000). Tested in the simulator
+// across full / first-half / second-half / time-reversed windows.
 
 const HOLD = { action: 'hold' } as const;
 
@@ -170,7 +176,7 @@ function decide(line: string): object {
   }
 
   // Not held: wait for the slow EMA to warm up, then buy the cross up.
-  if (s.n < SLOW) return HOLD;
+  if (s.n < WARMUP) return HOLD;
   const crossUp = prev !== null && prev <= 0 && diff > 0;
   const aboveSlow = price > s.emaS;
   if (!crossUp || !aboveSlow) return HOLD;

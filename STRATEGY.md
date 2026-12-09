@@ -56,5 +56,13 @@ The final window (11–14 Dec) is recorded after entries close, so no
 backtest can see it. The bot is built to survive all three regimes
 (uptrend / downtrend / chop) near 1.0 or better rather than to maximise one
 of them. If the final window trends hard from the first candle, the slow
-EMA (120-candle warm-up) enters late and leaves return on the table; that
-is the accepted price of the drawdown protection.
+EMA enters late and leaves return on the table; that is the accepted price
+of the drawdown protection. The warm-up is 90 candles (22.5 h), not the
+full 120: the slow EMA is seeded from the first close, so 90 candles track
+trend well enough. Tested in the simulator across full / first-half /
+second-half / time-reversed windows, 90 keeps the same full-window score
+(1.025331 BTC, drawdown 1.20%) as 120, and trades the second half
+(1.018688 vs 1.000000 with 120, which never traded there). Shorter
+warm-ups (24–60) scored lower on the full window (1.021436) with a higher
+drawdown (1.86%), so 90 is the sweet spot, verified again with the
+official grade-local after the change (score 1.025331, drawdown 1.20%).
